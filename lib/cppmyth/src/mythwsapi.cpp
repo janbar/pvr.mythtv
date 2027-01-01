@@ -1991,13 +1991,17 @@ RecordSchedulePtr WSAPI::GetRecordSchedule1_5(uint32_t recordid)
 
 static void ProcessRecordOUT(unsigned proto, RecordSchedule& record)
 {
-  char buf[10];
+  char buf[8];
   struct tm stm;
   time_t st = record.startTime;
   localtime_r(&st, &stm);
   // Set find time & day
-  snprintf(buf, sizeof(buf), "%.2d:%.2d:%.2d", stm.tm_hour, stm.tm_min, stm.tm_sec);
-  record.findTime = buf;
+  uint_to_strdec(stm.tm_hour, buf, 2, 1);
+  buf[2] = ':';
+  uint_to_strdec(stm.tm_min, buf + 3, 2, 1);
+  buf[5] = ':';
+  uint_to_strdec(stm.tm_sec, buf + 6, 2, 1);
+  record.findTime.assign(buf, 8);
   record.findDay = (stm.tm_wday + 1) % 7;
   // Converting internal types to API codes
   record.type = RuleTypeToString(proto, record.type_t);
