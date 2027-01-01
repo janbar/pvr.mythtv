@@ -222,7 +222,7 @@ size_t ProtoBase::FlushMessage()
 
 bool ProtoBase::RcvMessageLength()
 {
-  char buf[8];
+  char buf[9];
   uint32_t val = 0;
 
   // If not placed on head of new response then break
@@ -231,6 +231,7 @@ bool ProtoBase::RcvMessageLength()
 
   if (m_socket->ReceiveData(buf, 8) == 8)
   {
+    buf[8] = '\0';
     if (0 == string_to_uint32(buf, &val))
     {
       DBG(DBG_PROTO, "%s: %" PRIu32 "\n", __FUNCTION__, val);
