@@ -27,7 +27,7 @@
 #include "../private/builtin.h"
 
 #include <limits>
-#include <cstdio>
+#include <cstring>
 
 using namespace Myth;
 
@@ -100,11 +100,12 @@ bool ProtoBase::SendCommand(const char *cmd, bool feedback)
 
   if (l > 0 && l < PROTO_SENDMSG_MAXSIZE)
   {
-    char buf[9];
+    char buf[8];
     std::string msg;
     msg.reserve(l + 8);
-    snprintf(buf, sizeof(buf), "%-8u", (unsigned)l);
-    msg.append(buf).append(cmd);
+    memset(buf, 0x20, 8);
+    uint_to_strdec((unsigned)l, buf, 8, 0);
+    msg.assign(buf, 8).append(cmd);
     DBG(DBG_PROTO, "%s: %s\n", __FUNCTION__, cmd);
     if (m_socket->SendData(msg.c_str(), msg.size()))
     {
@@ -221,7 +222,7 @@ size_t ProtoBase::FlushMessage()
 
 bool ProtoBase::RcvMessageLength()
 {
-  char buf[9];
+  char buf[8];
   uint32_t val = 0;
 
   // If not placed on head of new response then break
